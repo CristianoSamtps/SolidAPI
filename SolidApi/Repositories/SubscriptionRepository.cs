@@ -1,4 +1,3 @@
-using Microsoft.Data.Sqlite;
 using SolidApi.Database;
 using SolidApi.Models;
 
