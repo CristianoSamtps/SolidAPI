@@ -274,7 +274,8 @@ paths:
       description: |
         O `res-type` decide o tipo do recurso criado. Se o `resource-name` vier vazio ou repetido, o middleware
         gera um. `dt-expiration` é opcional (vazio = não expira; tem de ser uma data futura).
-        Criação de data-records: POR IMPLEMENTAR (hoje devolve 501).
+        Data-records: `content-type` tem de ser `application/json`, `application/xml` ou `text/plain`
+        e `content` é obrigatório; o nome `subs` é reservado e também é substituído por um gerado.
       operationId: createChannelItem
       requestBody:
         required: true
@@ -328,8 +329,6 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
-        '501':
-          description: Criação de data-records ainda não implementada.
 
   /api/solid/{application}/{channel}/{datarecord}:
     parameters:
@@ -343,8 +342,10 @@ paths:
           type: string
     get:
       tags: [Data Records, Discovery]
-      summary: Consultar um data-record (POR IMPLEMENTAR)
-      description: Com qualquer `solid-discovery` devolve `[]` com 200 OK (um data-record não tem filhos).
+      summary: Consultar um data-record
+      description: |
+        Com qualquer `solid-discovery` válido devolve `[]` com 200 OK (um data-record não tem filhos).
+        Um valor de `solid-discovery` inválido devolve 400.
       operationId: getDataRecord
       parameters:
         - $ref: '#/components/parameters/SolidDiscovery'
@@ -364,11 +365,13 @@ paths:
                 content: '{"humidity": 45}'
                 dt-creation: '2026-11-25T10:00:00'
                 dt-expiration: ''
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
     delete:
       tags: [Data Records]
-      summary: Apagar um data-record (POR IMPLEMENTAR)
+      summary: Apagar um data-record
       description: Dispara as notificações das subscriptions de eliminação (evt = 2) do channel.
       operationId: deleteDataRecord
       responses:

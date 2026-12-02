@@ -29,9 +29,11 @@ builder.Services.AddScoped<ChannelRepository>();
 builder.Services.AddScoped<ChannelService>();
 builder.Services.AddScoped<SubscriptionRepository>();
 builder.Services.AddScoped<SubscriptionService>();
+builder.Services.AddScoped<DataRecordRepository>();
+builder.Services.AddScoped<DataRecordService>();
 builder.Services.AddScoped<DiscoveryService>();
 
-// Exceções dos serviços -> 400 / 404 / 409 (ver SolidExceptionHandler)
+// Exceções dos serviços -> 400 / 404 / 409 
 builder.Services.AddExceptionHandler<SolidExceptionHandler>();
 builder.Services.AddProblemDetails();
 
