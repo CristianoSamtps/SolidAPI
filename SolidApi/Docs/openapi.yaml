@@ -1,470 +1,657 @@
 openapi: 3.0.3
 
+# Contrato da API SOLID (escrito à mão). É o documento principal do Swagger UI.
+# Regra do grupo: quem mudar uma rota atualiza também este ficheiro.
+# Operações marcadas com "POR IMPLEMENTAR" ainda não existem no código; tirar a marca quando ficarem feitas.
+
 info:
-  title: SOLID Middleware API
-  description: >
-    Service-Oriented Layer for Interoperable Data (SOLID).
-
-    REST API developed for the Systems Integration project.
-
+  title: SOLID Middleware API (contrato)
   version: 1.0.0
+  description: |
+    Service-Oriented Layer for Interoperable Data (SOLID), projeto de Integração de Sistemas 2026/2027.
+
+    **Modelo:** application (1..N) > channel (1..N) > data-record (0..N) e subscription (0..N).
+
+    **Regras gerais**
+    - Todos os URIs começam por `/api/solid`. Os recursos são identificados pelo `resource-name`, nunca por Id da BD.
+    - Criar e descobrir usam o URI do **pai**; consultar, atualizar e apagar usam o URI do **próprio recurso**.
+    - As subscriptions ficam no nó virtual `subs`: `/api/solid/{app}/{channel}/subs/{sub}`.
+    - O `res-type` é obrigatório no corpo dos pedidos POST e PUT.
+    - Se o `resource-name` vier vazio ou já existir no pai, o middleware gera um nome único e devolve-o na resposta.
+    - `dt-creation` é gerado pelo middleware (formato `yyyy-MM-ddTHH:mm:ss`, hora local).
+    - data-record e subscription são imutáveis (não há PUT).
+    - Não existe "get all": a enumeração faz-se só com o header `solid-discovery`.
+
+    **Discovery:** GET com o header `solid-discovery: <res-type>` devolve um array JSON com os paths dos recursos
+    desse tipo dentro do URI (recursivamente). Se o URI não pode conter esse tipo, devolve `[]` com 200 OK.
+
+    **Erros:** o corpo é sempre `{"error": "mensagem"}`.
 
 servers:
   - url: http://localhost:8765
+    description: Middleware SOLID (porta 8765, obrigatória pelo enunciado)
 
 tags:
+  - name: Discovery
+    description: Enumeração de recursos com o header solid-discovery
   - name: Applications
   - name: Channels
   - name: Data Records
   - name: Subscriptions
-  - name: Discovery
 
 paths:
 
   /api/solid:
-
+    get:
+      tags: [Discovery]
+      summary: Discovery em todo o middleware
+      description: Sem o header devolve 400, porque não existe "get all".
+      operationId: discoverRoot
+      parameters:
+        - $ref: '#/components/parameters/SolidDiscoveryRequired'
+      responses:
+        '200':
+          $ref: '#/components/responses/PathList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
     post:
-      tags:
-        - Applications
-
-      summary: Create Application
-
+      tags: [Applications]
+      summary: Criar uma application (POR IMPLEMENTAR)
+      operationId: createApplication
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Application'
-
+              $ref: '#/components/schemas/ApplicationRequest'
+            example:
+              res-type: application
+              resource-name: irrigation
+              resource-desc: Sistema de rega automático
       responses:
         '201':
-          description: Application created
-
-    get:
-      tags:
-        - Discovery
-
-      summary: Discovery operation
-
-      parameters:
-        - $ref: '#/components/parameters/SolidDiscovery'
-
-      responses:
-        '200':
-          description: List of resource paths
-
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  type: string
-
-  /api/solid/{application}:
-
-    parameters:
-      - name: application
-        in: path
-        required: true
-        schema:
-          type: string
-
-    get:
-      tags:
-        - Applications
-
-      summary: Retrieve Application
-
-      responses:
-        '200':
-          description: Application data
-
+          description: Application criada, tal como ficou gravada.
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Application'
+        '400':
+          $ref: '#/components/responses/BadRequest'
 
+  /api/solid/{application}:
+    parameters:
+      - $ref: '#/components/parameters/Application'
+    get:
+      tags: [Applications, Discovery]
+      summary: Consultar uma application (ou discovery dentro dela)
+      description: |
+        Sem header devolve a application. Com `solid-discovery` devolve os paths encontrados dentro dela
+        (`channel`, `data-record` ou `subscription`); `application` devolve `[]`.
+      operationId: getApplication
+      parameters:
+        - $ref: '#/components/parameters/SolidDiscovery'
+      responses:
+        '200':
+          description: A application, ou a lista de paths no caso do discovery.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/Application'
+                  - $ref: '#/components/schemas/PathList'
+              examples:
+                application:
+                  summary: Sem solid-discovery
+                  value:
+                    res-type: application
+                    resource-name: app1
+                    resource-desc: Aplicacao de exemplo
+                    dt-creation: '2026-11-25T10:00:00'
+                discoveryChannels:
+                  summary: 'solid-discovery: channel'
+                  value: ['/api/solid/app1/channel1']
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
-          description: Application not found
-
+          $ref: '#/components/responses/NotFound'
     put:
-      tags:
-        - Applications
-
-      summary: Update Application
-
+      tags: [Applications]
+      summary: Atualizar uma application (POR IMPLEMENTAR)
+      operationId: updateApplication
       requestBody:
         required: true
-
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Application'
-
+              $ref: '#/components/schemas/ApplicationRequest'
+            example:
+              res-type: application
+              resource-desc: Nova descrição
       responses:
         '200':
-          description: Application updated
-
+          description: Application atualizada, tal como ficou gravada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
     delete:
-      tags:
-        - Applications
-
-      summary: Delete Application
-
+      tags: [Applications]
+      summary: Apagar uma application (POR IMPLEMENTAR)
+      description: Apaga em cascata os channels, data-records e subscriptions da application.
+      operationId: deleteApplication
       responses:
         '204':
-          description: Application deleted
-
+          description: Application apagada.
+        '404':
+          $ref: '#/components/responses/NotFound'
     post:
-      tags:
-        - Channels
-
-      summary: Create Channel
-
+      tags: [Channels]
+      summary: Criar um channel na application
+      description: |
+        `res-type` tem de ser `channel`. Se o `resource-name` vier vazio ou já existir na application,
+        o middleware gera um nome (`channel-xxxxxxxx`). A resposta traz o canal tal como ficou gravado.
+      operationId: createChannel
       requestBody:
         required: true
-
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Channel'
-
+              $ref: '#/components/schemas/ChannelRequest'
+            examples:
+              comNome:
+                summary: Com resource-name
+                value:
+                  res-type: channel
+                  resource-name: humidity
+                  resource-desc: Medições de humidade do solo
+              semNome:
+                summary: Sem resource-name (o middleware gera um)
+                value:
+                  res-type: channel
+                  resource-desc: Canal com nome gerado
       responses:
         '201':
-          description: Channel created
-
-  /api/solid/{application}/{channel}:
-
-    parameters:
-
-      - name: application
-        in: path
-        required: true
-        schema:
-          type: string
-
-      - name: channel
-        in: path
-        required: true
-        schema:
-          type: string
-
-    get:
-      tags:
-        - Channels
-
-      summary: Retrieve Channel
-
-      responses:
-        '200':
-          description: Channel data
-
+          description: Channel criado.
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Channel'
-
+              example:
+                res-type: channel
+                resource-name: humidity
+                resource-desc: Medições de humidade do solo
+                dt-creation: '2026-11-29T15:40:00'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
-          description: Channel not found
+          $ref: '#/components/responses/NotFound'
 
-    put:
-      tags:
-        - Channels
-
-      summary: Update Channel
-
-      requestBody:
-        required: true
-
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Channel'
-
-      responses:
-        '200':
-          description: Channel updated
-
-    delete:
-      tags:
-        - Channels
-
-      summary: Delete Channel
-
-      responses:
-        '204':
-          description: Channel deleted
-
-    post:
-      tags:
-        - Data Records
-        - Subscriptions
-
-      summary: Create Data Record OR Subscription
-
-      description: >
-        The resource type is determined by the
-        "res-type" property.
-
-      requestBody:
-        required: true
-
-        content:
-          application/json:
-
-            schema:
-
-              oneOf:
-                - $ref: '#/components/schemas/DataRecord'
-                - $ref: '#/components/schemas/Subscription'
-
-      responses:
-        '201':
-          description: Resource created
-
-  /api/solid/{application}/{channel}/{datarecord}:
-
+  /api/solid/{application}/{channel}:
     parameters:
-
-      - name: application
-        in: path
-        required: true
-        schema:
-          type: string
-
-      - name: channel
-        in: path
-        required: true
-        schema:
-          type: string
-
-      - name: datarecord
-        in: path
-        required: true
-        schema:
-          type: string
-
+      - $ref: '#/components/parameters/Application'
+      - $ref: '#/components/parameters/Channel'
     get:
-      tags:
-        - Data Records
-
-      summary: Retrieve Data Record
-
+      tags: [Channels, Discovery]
+      summary: Consultar um channel (ou discovery dentro dele)
+      description: |
+        Sem header devolve o channel. Com `solid-discovery: data-record` ou `subscription` devolve os paths
+        dos filhos (as subscriptions incluem o nó `subs`); `application` ou `channel` devolve `[]`.
+      operationId: getChannel
+      parameters:
+        - $ref: '#/components/parameters/SolidDiscovery'
       responses:
         '200':
-          description: Data Record data
-
+          description: O channel, ou a lista de paths no caso do discovery.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DataRecord'
-
+                oneOf:
+                  - $ref: '#/components/schemas/Channel'
+                  - $ref: '#/components/schemas/PathList'
+              examples:
+                channel:
+                  summary: Sem solid-discovery
+                  value:
+                    res-type: channel
+                    resource-name: channel1
+                    resource-desc: Canal de exemplo
+                    dt-creation: '2026-11-25T10:00:00'
+                discoverySubs:
+                  summary: 'solid-discovery: subscription'
+                  value: ['/api/solid/app1/channel1/subs/sub1']
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Channels]
+      summary: Atualizar um channel
+      description: Só o `resource-desc` pode mudar. Enviar outro `resource-name` dá 400.
+      operationId: updateChannel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChannelRequest'
+            example:
+              res-type: channel
+              resource-desc: Nova descrição do canal
+      responses:
+        '200':
+          description: Channel atualizado, tal como ficou gravado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Channel'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
     delete:
-      tags:
-        - Data Records
-
-      summary: Delete Data Record
-
+      tags: [Channels]
+      summary: Apagar um channel
+      description: Apaga em cascata os data-records e subscriptions do channel.
+      operationId: deleteChannel
       responses:
         '204':
-          description: Data Record deleted
+          description: Channel apagado.
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Data Records, Subscriptions]
+      summary: Criar um data-record ou uma subscription no channel
+      description: |
+        O `res-type` decide o tipo do recurso criado. Se o `resource-name` vier vazio ou repetido, o middleware
+        gera um. `dt-expiration` é opcional (vazio = não expira; tem de ser uma data futura).
+        Criação de data-records: POR IMPLEMENTAR (hoje devolve 501).
+      operationId: createChannelItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/DataRecordRequest'
+                - $ref: '#/components/schemas/SubscriptionRequest'
+              discriminator:
+                propertyName: res-type
+                mapping:
+                  data-record: '#/components/schemas/DataRecordRequest'
+                  subscription: '#/components/schemas/SubscriptionRequest'
+            examples:
+              dataRecord:
+                summary: Data-record (medição de humidade)
+                value:
+                  res-type: data-record
+                  content-type: application/json
+                  content: '{"humidity":42}'
+                  dt-expiration: ''
+              subscriptionHttp:
+                summary: Subscription HTTP (criação)
+                value:
+                  res-type: subscription
+                  resource-name: valve-sub
+                  evt: 1
+                  endpoint: http://localhost:5000/notify
+              subscriptionMqtt:
+                summary: Subscription MQTT (criação)
+                value:
+                  res-type: subscription
+                  evt: 1
+                  endpoint: mqtt://localhost:1883
+      responses:
+        '201':
+          description: Recurso criado, tal como ficou gravado.
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/DataRecord'
+                  - $ref: '#/components/schemas/Subscription'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '501':
+          description: Criação de data-records ainda não implementada.
+
+  /api/solid/{application}/{channel}/{datarecord}:
+    parameters:
+      - $ref: '#/components/parameters/Application'
+      - $ref: '#/components/parameters/Channel'
+      - name: datarecord
+        in: path
+        required: true
+        description: resource-name do data-record.
+        schema:
+          type: string
+    get:
+      tags: [Data Records, Discovery]
+      summary: Consultar um data-record (POR IMPLEMENTAR)
+      description: Com qualquer `solid-discovery` devolve `[]` com 200 OK (um data-record não tem filhos).
+      operationId: getDataRecord
+      parameters:
+        - $ref: '#/components/parameters/SolidDiscovery'
+      responses:
+        '200':
+          description: O data-record, ou `[]` no caso do discovery.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/DataRecord'
+                  - $ref: '#/components/schemas/PathList'
+              example:
+                res-type: data-record
+                resource-name: dr1
+                content-type: application/json
+                content: '{"humidity": 45}'
+                dt-creation: '2026-11-25T10:00:00'
+                dt-expiration: ''
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Data Records]
+      summary: Apagar um data-record (POR IMPLEMENTAR)
+      description: Dispara as notificações das subscriptions de eliminação (evt = 2) do channel.
+      operationId: deleteDataRecord
+      responses:
+        '204':
+          description: Data-record apagado.
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /api/solid/{application}/{channel}/subs/{subscription}:
-
     parameters:
-
-      - name: application
-        in: path
-        required: true
-        schema:
-          type: string
-
-      - name: channel
-        in: path
-        required: true
-        schema:
-          type: string
-
+      - $ref: '#/components/parameters/Application'
+      - $ref: '#/components/parameters/Channel'
       - name: subscription
         in: path
         required: true
+        description: resource-name da subscription (no nó virtual subs).
         schema:
           type: string
-
     get:
-      tags:
-        - Subscriptions
-
-      summary: Retrieve Subscription
-
+      tags: [Subscriptions]
+      summary: Consultar uma subscription
+      operationId: getSubscription
       responses:
         '200':
-          description: Subscription data
-
+          description: A subscription.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Subscription'
-
+              example:
+                res-type: subscription
+                resource-name: sub1
+                evt: 1
+                endpoint: mqtt://localhost:1883
+                dt-creation: '2026-11-25T10:00:00'
+                dt-expiration: ''
+        '404':
+          $ref: '#/components/responses/NotFound'
     delete:
-      tags:
-        - Subscriptions
-
-      summary: Delete Subscription
-
+      tags: [Subscriptions]
+      summary: Apagar uma subscription
+      operationId: deleteSubscription
       responses:
         '204':
-          description: Subscription deleted
+          description: Subscription apagada.
+        '404':
+          $ref: '#/components/responses/NotFound'
 
 components:
 
   parameters:
-
+    Application:
+      name: application
+      in: path
+      required: true
+      description: resource-name da application.
+      schema:
+        type: string
+      example: app1
+    Channel:
+      name: channel
+      in: path
+      required: true
+      description: resource-name do channel.
+      schema:
+        type: string
+      example: channel1
     SolidDiscovery:
-
+      name: solid-discovery
+      in: header
+      required: false
+      description: Se presente, transforma o GET num discovery do tipo indicado.
+      schema:
+        $ref: '#/components/schemas/ResType'
+    SolidDiscoveryRequired:
       name: solid-discovery
       in: header
       required: true
+      description: Tipo de recurso a descobrir em todo o middleware.
+      schema:
+        $ref: '#/components/schemas/ResType'
 
+  headers:
+    Location:
+      description: Path do recurso criado (por ex. /api/solid/app1/channel1/subs/sub1).
       schema:
         type: string
 
-        enum:
-          - application
-          - channel
-          - data-record
-          - subscription
-
-      description: Discovery resource type
+  responses:
+    PathList:
+      description: Paths dos recursos encontrados (pode ser vazio).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PathList'
+          example: ['/api/solid/app1/channel1/dr1', '/api/solid/app1/channel2/dr1']
+    BadRequest:
+      description: Pedido inválido (res-type em falta ou errado, propriedade inválida, solid-discovery inválido).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: 'res-type obrigatório: use "channel" para criar um canal.'
+    NotFound:
+      description: O recurso (ou um dos pais) não existe.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: Canal não encontrado.
+    Conflict:
+      description: Conflito com os dados gravados (violação de UNIQUE, CHECK ou FOREIGN KEY).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
 
   schemas:
 
-    Application:
+    ResType:
+      type: string
+      enum: [application, channel, data-record, subscription]
 
+    DateTime:
+      type: string
+      pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$'
+      description: Data ISO 8601 no formato yyyy-MM-ddTHH:mm:ss (hora local).
+      example: '2026-11-25T10:00:00'
+
+    Expiration:
+      type: string
+      description: Data ISO 8601 futura, ou vazio para não expirar.
+      example: ''
+
+    PathList:
+      type: array
+      items:
+        type: string
+      example: ['/api/solid/app1/channel1']
+
+    Error:
       type: object
-
-      required:
-        - res-type
-
       properties:
+        error:
+          type: string
 
+    Application:
+      type: object
+      properties:
         res-type:
           type: string
-          example: application
-
+          enum: [application]
         resource-name:
           type: string
           example: app1
-
         resource-desc:
           type: string
-          example: Smart Irrigation Application
-
+          nullable: true
+          example: Aplicacao de exemplo
         dt-creation:
-          type: string
-          format: date-time
+          $ref: '#/components/schemas/DateTime'
 
-    Channel:
-
+    ApplicationRequest:
       type: object
-
-      required:
-        - res-type
-
+      required: [res-type]
       properties:
-
         res-type:
           type: string
-          example: channel
-
+          enum: [application]
         resource-name:
           type: string
-          example: humidity
-
+          description: Opcional; vazio ou repetido = gerado pelo middleware.
         resource-desc:
           type: string
-          example: Soil humidity measurements
 
-        dt-creation:
-          type: string
-          format: date-time
-
-    DataRecord:
-
+    Channel:
       type: object
-
-      required:
-        - res-type
-        - content-type
-        - content
-
       properties:
-
         res-type:
           type: string
-          example: data-record
+          enum: [channel]
+        resource-name:
+          type: string
+          example: channel1
+        resource-desc:
+          type: string
+          nullable: true
+          example: Canal de exemplo
+        dt-creation:
+          $ref: '#/components/schemas/DateTime'
 
+    ChannelRequest:
+      type: object
+      required: [res-type]
+      properties:
+        res-type:
+          type: string
+          enum: [channel]
+        resource-name:
+          type: string
+          description: Opcional; vazio ou repetido = gerado pelo middleware. Não pode conter '/'.
+        resource-desc:
+          type: string
+
+    DataRecord:
+      type: object
+      properties:
+        res-type:
+          type: string
+          enum: [data-record]
         resource-name:
           type: string
           example: dr1
-
         content-type:
           type: string
-          example: application/json
-
+          enum: [application/json, application/xml, text/plain]
         content:
           type: string
-          example: '{"humidity":42}'
-
+          example: '{"humidity": 45}'
         dt-creation:
-          type: string
-          format: date-time
-
+          $ref: '#/components/schemas/DateTime'
         dt-expiration:
-          type: string
-          format: date-time
-          nullable: true
+          $ref: '#/components/schemas/Expiration'
 
-    Subscription:
-
+    DataRecordRequest:
       type: object
-
-      required:
-        - res-type
-        - evt
-        - endpoint
-
+      required: [res-type, content-type, content]
       properties:
-
         res-type:
           type: string
-          example: subscription
+          enum: [data-record]
+        resource-name:
+          type: string
+          description: Opcional; vazio ou repetido = gerado pelo middleware. Não pode ser "subs".
+        content-type:
+          type: string
+          enum: [application/json, application/xml, text/plain]
+        content:
+          type: string
+        dt-expiration:
+          $ref: '#/components/schemas/Expiration'
 
+    Subscription:
+      type: object
+      properties:
+        res-type:
+          type: string
+          enum: [subscription]
         resource-name:
           type: string
           example: sub1
-
         evt:
           type: integer
-          enum:
-            - 1
-            - 2
-
-          description: >
-            1 = creation event
-            2 = deletion event
-
+          enum: [1, 2]
+          description: 1 = criação de data-record, 2 = eliminação de data-record.
         endpoint:
           type: string
-
-          example: http://localhost:8080/notifications
-
+          example: mqtt://localhost:1883
         dt-creation:
-          type: string
-          format: date-time
-
+          $ref: '#/components/schemas/DateTime'
         dt-expiration:
+          $ref: '#/components/schemas/Expiration'
+
+    SubscriptionRequest:
+      type: object
+      required: [res-type, evt, endpoint]
+      properties:
+        res-type:
           type: string
-          format: date-time
-          nullable: true
-          
+          enum: [subscription]
+        resource-name:
+          type: string
+          description: Opcional; vazio ou repetido = gerado pelo middleware.
+        evt:
+          type: integer
+          enum: [1, 2]
+          description: 1 = criação, 2 = eliminação.
+        endpoint:
+          type: string
+          description: |
+            HTTP: URL que recebe POST (http:// ou https://).
+            MQTT: endpoint do broker (mqtt:// ou mqtts://); o tópico é o path do channel, ex. api/solid/app1/channel1.
+        dt-expiration:
+          $ref: '#/components/schemas/Expiration'

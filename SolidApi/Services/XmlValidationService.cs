@@ -1,3 +1,5 @@
+// TODO: substituído por Other/NotificationXmlStore.cs (caderno XML da Torneira).
+// Apagar depois de confirmar o formato do aviso.
 using System.Xml;
 using System.Xml.Schema;
 

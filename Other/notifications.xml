@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exemplo do ficheiro gravado pela app da Torneira; valida contra notifications.xsd -->
+<notifications xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="notifications.xsd">
+  <notification>
+    <received-at>2026-11-25T10:30:01</received-at>
+    <event>creation</event>
+    <resource-path>/api/solid/irrigation/humidity/dr-1a2b3c4d</resource-path>
+    <resource>
+      <res-type>data-record</res-type>
+      <resource-name>dr-1a2b3c4d</resource-name>
+      <content-type>application/json</content-type>
+      <content>{"humidity":25}</content>
+      <dt-creation>2026-11-25T10:30:00</dt-creation>
+      <dt-expiration></dt-expiration>
+    </resource>
+    <decision>
+      <humidity>25</humidity>
+      <threshold>40</threshold>
+      <valve-state>ON</valve-state>
+    </decision>
+  </notification>
+  <notification>
+    <received-at>2026-11-25T10:30:02</received-at>
+    <event>creation</event>
+    <resource-path>/api/solid/irrigation/humidity/dr-5e6f7a8b</resource-path>
+    <resource>
+      <res-type>data-record</res-type>
+      <resource-name>dr-5e6f7a8b</resource-name>
+      <content-type>application/json</content-type>
+      <content>{"humidity":62.5}</content>
+      <dt-creation>2026-11-25T10:30:01</dt-creation>
+      <dt-expiration>2026-11-26T10:30:01</dt-expiration>
+    </resource>
+    <decision>
+      <humidity>62.5</humidity>
+      <threshold>40</threshold>
+      <valve-state>OFF</valve-state>
+    </decision>
+  </notification>
+  <notification>
+    <received-at>2026-11-26T10:30:02</received-at>
+    <event>deletion</event>
+    <resource-path>/api/solid/irrigation/humidity/dr-5e6f7a8b</resource-path>
+    <resource>
+      <res-type>data-record</res-type>
+      <resource-name>dr-5e6f7a8b</resource-name>
+      <content-type>application/json</content-type>
+      <content>{"humidity":62.5}</content>
+      <dt-creation>2026-11-25T10:30:01</dt-creation>
+      <dt-expiration>2026-11-26T10:30:01</dt-expiration>
+    </resource>
+  </notification>
+</notifications>
