@@ -1,4 +1,3 @@
-using Microsoft.Data.Sqlite;
 using SolidApi.Database;
 using SolidApi.Models;
 
@@ -139,7 +138,49 @@ public class SubscriptionRepository
         return subscriptions;
     }
 
-    //Obter todas as subscriptions de um channel
+    // Obter todas as subscriptions de um canal em detalhe
+    public List<SubscriptionResource> GetSubscriptionsByChannel(
+        string app,
+        string channel)
+    {
+        var subscriptions = new List<SubscriptionResource>();
+
+        using var connection = _database.OpenConnection();
+        using var command = connection.CreateCommand();
+
+        command.CommandText = @"
+        SELECT s.ResourceName, s.Evt, s.Endpoint,
+               s.DtCreation, s.DtExpiration
+        FROM Subscriptions s
+        INNER JOIN Channels c ON c.Id = s.ChannelId
+        INNER JOIN Applications a ON a.Id = c.ApplicationId
+        WHERE a.ResourceName = $app
+          AND c.ResourceName = $channel;
+    ";
+
+        command.Parameters.AddWithValue("$app", app);
+        command.Parameters.AddWithValue("$channel", channel);
+
+        using var reader = command.ExecuteReader();
+
+        while (reader.Read())
+        {
+            subscriptions.Add(new SubscriptionResource
+            {
+                ResourceName = reader.GetString(0),
+                Evt = reader.GetInt32(1),
+                Endpoint = reader.GetString(2),
+                DtCreation = reader.GetString(3),
+                DtExpiration = reader.IsDBNull(4)
+                    ? ""
+                    : reader.GetString(4)
+            });
+        }
+
+        return subscriptions;
+    }
+
+    //Obter o nome de todas as subscriptions de um channel
     public List<string> GetAllByChannel(string app, string channel)
     {
         var subscriptions = new List<string>();
