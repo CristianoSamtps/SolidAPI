@@ -74,9 +74,8 @@ public class DataRecordController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public IActionResult DeleteDataRecord(string application, string channel, string record)
     {
+        // As notificações de eliminação são disparadas dentro do DataRecordService.Delete
         _records.Delete(application, channel, record);
-
-        // TODO (notificações): avisar as subscriptions de eliminação (evt = 2) do canal
 
         return NoContent();
     }

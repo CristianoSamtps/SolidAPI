@@ -33,6 +33,9 @@ builder.Services.AddScoped<DataRecordRepository>();
 builder.Services.AddScoped<DataRecordService>();
 builder.Services.AddScoped<DiscoveryService>();
 
+// Remove os data-records e subscriptions expirados (dt-expiration) em segundo plano
+builder.Services.AddHostedService<ExpirationService>();
+
 // Exceções dos serviços -> 400 / 404 / 409 
 builder.Services.AddExceptionHandler<SolidExceptionHandler>();
 builder.Services.AddProblemDetails();

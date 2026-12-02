@@ -108,4 +108,30 @@ public class DataRecordRepository
 
         return command.ExecuteNonQuery() > 0;
     }
+
+    // Listar os data-records cujo dt-expiration já passou (app, canal e nome de cada um).
+    // As datas estão todas no formato yyyy-MM-ddTHH:mm:ss, por isso comparar texto funciona
+    public List<(string App, string Channel, string Record)> GetExpired(string now)
+    {
+        using var connection = _database.OpenConnection();
+        using var command = connection.CreateCommand();
+
+        command.CommandText = @"
+            SELECT a.ResourceName, c.ResourceName, d.ResourceName
+            FROM DataRecords d
+            JOIN Channels c ON c.Id = d.ChannelId
+            JOIN Applications a ON a.Id = c.ApplicationId
+            WHERE d.DtExpiration IS NOT NULL
+              AND d.DtExpiration <> ''
+              AND d.DtExpiration <= $now;";
+
+        command.Parameters.AddWithValue("$now", now);
+
+        var expired = new List<(string App, string Channel, string Record)>();
+        using var reader = command.ExecuteReader();
+        while (reader.Read())
+            expired.Add((reader.GetString(0), reader.GetString(1), reader.GetString(2)));
+
+        return expired;
+    }
 }

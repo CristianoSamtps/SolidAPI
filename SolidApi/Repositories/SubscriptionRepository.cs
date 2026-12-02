@@ -240,4 +240,22 @@ public class SubscriptionRepository
 
         return command.ExecuteNonQuery() > 0;
     }
+
+    // Apagar as subscriptions cujo dt-expiration já passou (usado pelo ExpirationService);
+    // devolve quantas foram apagadas
+    public int DeleteExpired(string now)
+    {
+        using var connection = _database.OpenConnection();
+        using var command = connection.CreateCommand();
+
+        command.CommandText = @"
+            DELETE FROM Subscriptions
+            WHERE DtExpiration IS NOT NULL
+              AND DtExpiration <> ''
+              AND DtExpiration <= $now;";
+
+        command.Parameters.AddWithValue("$now", now);
+
+        return command.ExecuteNonQuery();
+    }
 }
