@@ -5,7 +5,7 @@
 // Para usar na app da Torneira: incluir este ficheiro e o notifications.xsd no projeto
 // (o .xsd com CopyToOutputDirectory) e chamar Append(...) sempre que chega um aviso.
 //
-// FORMATO DO AVISO: PROPOSTA, a confirmar com a Pessoa 4 (envio dos avisos e app da Torneira).
+// Formato do aviso combinado com a Pessoa 4 (envio dos avisos e app da Torneira).
 // Segue o que o enunciado exige no aviso: tipo de evento, data-record afetado e path completo.
 
 using System.Globalization;
