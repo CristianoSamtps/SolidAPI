@@ -3,8 +3,32 @@
              x:Class="WaterValveApp.App"
              xmlns:local="using:WaterValveApp"
              RequestedThemeVariant="Default">
-             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
 
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="AppBackground" Color="#F1F5F9"/>
+                    <SolidColorBrush x:Key="CardBackground" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="PrimaryText" Color="#172B4D"/>
+                    <SolidColorBrush x:Key="SecondaryText" Color="#64748B"/>
+                    <SolidColorBrush x:Key="InputBackground" Color="#F8FAFC"/>
+                    <SolidColorBrush x:Key="BorderColor" Color="#CBD5E1"/>
+                </ResourceDictionary>
+
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="AppBackground" Color="#111827"/>
+                    <SolidColorBrush x:Key="CardBackground" Color="#1F2937"/>
+                    <SolidColorBrush x:Key="PrimaryText" Color="#F9FAFB"/>
+                    <SolidColorBrush x:Key="SecondaryText" Color="#CBD5E1"/>
+                    <SolidColorBrush x:Key="InputBackground" Color="#374151"/>
+                    <SolidColorBrush x:Key="BorderColor" Color="#4B5563"/>
+                </ResourceDictionary>
+
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
     <Application.DataTemplates>
         <local:ViewLocator />
     </Application.DataTemplates>
