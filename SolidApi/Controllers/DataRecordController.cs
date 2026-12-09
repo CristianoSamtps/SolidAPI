@@ -74,7 +74,10 @@ public class DataRecordController : ControllerBase
     [HttpDelete("{application}/{channel}/{record}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> DeleteDataRecord(string application, string channel, string record)
+    public async Task<IActionResult> DeleteDataRecord(
+        string application,
+        string channel,
+        string record)
     {
         var deletedRecord = _records.Delete(application, channel, record);
 
