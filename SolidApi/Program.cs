@@ -32,6 +32,9 @@ builder.Services.AddScoped<SubscriptionService>();
 builder.Services.AddScoped<DataRecordRepository>();
 builder.Services.AddScoped<DataRecordService>();
 builder.Services.AddScoped<DiscoveryService>();
+builder.Services.AddHttpClient<HttpNotificationService>();
+builder.Services.AddScoped<MqttNotificationService>();
+builder.Services.AddScoped<NotificationService>();
 
 // Remove os data-records e subscriptions expirados (dt-expiration) em segundo plano
 builder.Services.AddHostedService<ExpirationService>();
