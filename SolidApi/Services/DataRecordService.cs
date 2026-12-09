@@ -1,6 +1,9 @@
 using SolidApi.Helpers;
 using SolidApi.Models;
 using SolidApi.Repositories;
+using System.Text.Json;
+using System.Xml;
+using System.Xml.Linq;
 
 namespace SolidApi.Services;
 
@@ -44,6 +47,8 @@ public class DataRecordService
         // content obrigatório
         if (request.Content == null)
             throw new ArgumentException("content obrigatório.");
+        // O content tem de estar de acordo com o content-type
+        ValidateContent(request.ContentType, request.Content);
 
         // Nome vazio, repetido ou "subs" (reservado para as subscrições) -> gerar um nome único
         string name = request.ResourceName?.Trim() ?? "";
@@ -78,6 +83,7 @@ public class DataRecordService
 
         // Devolver o que ficou gravado na BD
         return ($"/api/solid/{app}/{channel}/{name}", Get(app, channel, name));
+
     }
 
     /// <summary>Devolve o data-record ou 404.</summary>
@@ -98,4 +104,33 @@ public class DataRecordService
 
         return existing;
     }
+
+    // Verifica se o content é JSON ou XML válido, conforme o content-type.
+    // text/plain aceita qualquer texto.
+    private static void ValidateContent(string contentType, string content)
+    {
+        if (contentType == "application/json")
+        {
+            try
+            {
+                using JsonDocument json = JsonDocument.Parse(content);
+            }
+            catch (JsonException)
+            {
+                throw new ArgumentException("content não é JSON válido.");
+            }
+        }
+        else if (contentType == "application/xml")
+        {
+            try
+            {
+                XDocument.Parse(content);
+            }
+            catch (XmlException)
+            {
+                throw new ArgumentException("content não é XML válido.");
+            }
+        }
+    }
 }
+
