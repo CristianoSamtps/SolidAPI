@@ -32,7 +32,12 @@ builder.Services.AddScoped<SubscriptionService>();
 builder.Services.AddScoped<DataRecordRepository>();
 builder.Services.AddScoped<DataRecordService>();
 builder.Services.AddScoped<DiscoveryService>();
-builder.Services.AddHttpClient<HttpNotificationService>();
+
+builder.Services.AddHttpClient<HttpNotificationService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(5);
+});
+
 builder.Services.AddScoped<MqttNotificationService>();
 builder.Services.AddScoped<NotificationService>();
 
