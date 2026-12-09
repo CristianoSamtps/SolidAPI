@@ -4,16 +4,21 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Comentários /// aparecem no Swagger; 1591 = aviso de membro público sem comentário -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.12" />
+    <PackageReference Include="MQTTnet" Version="5.2.0.1603" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.0" />
   </ItemGroup>
 
     <ItemGroup>
     <None Include="..\Data\schema.sql" Link="Sql\schema.sql" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\Data\seed.sql" Link="Sql\seed.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Docs\openapi.yaml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

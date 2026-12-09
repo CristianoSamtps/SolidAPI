@@ -1,18 +1,15 @@
+using System.Text.Json.Serialization;
+
+namespace SolidApi.Models;
+
 public class Notification
 {
+    [JsonPropertyName("event")]
     public string Event { get; set; } = "";
 
-    public string ResourceType { get; set; } = "";
+    [JsonPropertyName("data-record")]
+    public DataRecordResource DataRecord { get; set; } = new();
 
-    public string ResourceName { get; set; } = "";
-
-    public string ResourcePath { get; set; } = "";
-
-    public string ContentType { get; set; } = "";
-
-    public string Content { get; set; } = "";
-
-    public DateTime Timestamp { get; set; }
-
-    public string ValveState { get; set; } = "";
+    [JsonPropertyName("path")]
+    public string Path { get; set; } = "";
 }

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:element name="notifications">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="notification" type="NotificationType" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="NotificationType">
+    <xs:sequence>
+      <!-- Quando a torneira recebeu o aviso -->
+      <xs:element name="received-at" type="xs:dateTime"/>
+      <xs:element name="event" type="EventType"/>
+      <!-- Path completo do data-record afetado, ex. /api/solid/irrigation/humidity/dr-1a2b3c4d -->
+      <xs:element name="resource-path" type="ResourcePathType"/>
+      <xs:element name="resource" type="DataRecordType"/>
+      <!-- Só nos avisos de criação: a torneira decide abrir ou fechar -->
+      <xs:element name="decision" type="DecisionType" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:simpleType name="EventType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="creation"/>
+      <xs:enumeration value="deletion"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ResourcePathType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="/api/solid/[^/]+/[^/]+/[^/]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Propriedades oficiais do data-record (secção 2 do enunciado) -->
+  <xs:complexType name="DataRecordType">
+    <xs:sequence>
+      <xs:element name="res-type" type="xs:string" fixed="data-record"/>
+      <xs:element name="resource-name" type="NonEmptyString"/>
+      <xs:element name="content-type" type="ContentTypeType"/>
+      <xs:element name="content" type="xs:string"/>
+      <xs:element name="dt-creation" type="xs:dateTime"/>
+      <!-- Vazio = não expira -->
+      <xs:element name="dt-expiration" type="OptionalDateTime"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="DecisionType">
+    <xs:sequence>
+      <xs:element name="humidity" type="PercentType"/>
+      <xs:element name="threshold" type="PercentType"/>
+      <!-- humidity < threshold => ON; humidity >= threshold => OFF -->
+      <xs:element name="valve-state" type="ValveStateType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:simpleType name="ContentTypeType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="application/json"/>
+      <xs:enumeration value="application/xml"/>
+      <xs:enumeration value="text/plain"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="PercentType">
+    <xs:restriction base="xs:decimal">
+      <xs:minInclusive value="0"/>
+      <xs:maxInclusive value="100"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ValveStateType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="ON"/>
+      <xs:enumeration value="OFF"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="NonEmptyString">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="OptionalDateTime">
+    <xs:union memberTypes="xs:dateTime">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:length value="0"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:union>
+  </xs:simpleType>
+
+</xs:schema>
