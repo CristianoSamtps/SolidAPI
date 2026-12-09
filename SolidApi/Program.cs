@@ -32,6 +32,9 @@ builder.Services.AddScoped<SubscriptionService>();
 builder.Services.AddScoped<DataRecordRepository>();
 builder.Services.AddScoped<DataRecordService>();
 builder.Services.AddScoped<DiscoveryService>();
+builder.Services.AddHttpClient<HttpNotificationService>();
+builder.Services.AddScoped<MqttNotificationService>();
+builder.Services.AddScoped<NotificationService>();
 
 // Exceções dos serviços -> 400 / 404 / 409 
 builder.Services.AddExceptionHandler<SolidExceptionHandler>();

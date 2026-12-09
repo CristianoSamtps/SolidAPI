@@ -17,11 +17,13 @@ public class DataRecordController : ControllerBase
 {
     private readonly DataRecordService _records;
     private readonly DiscoveryService _discovery;
+    private readonly NotificationService _notifications;
 
-    public DataRecordController(DataRecordService records, DiscoveryService discovery)
+    public DataRecordController(DataRecordService records, DiscoveryService discovery, NotificationService notifications)
     {
         _records = records;
         _discovery = discovery;
+        _notifications = notifications;
     }
 
     /// <summary>
@@ -72,11 +74,15 @@ public class DataRecordController : ControllerBase
     [HttpDelete("{application}/{channel}/{record}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public IActionResult DeleteDataRecord(string application, string channel, string record)
+    public async Task<IActionResult> DeleteDataRecord(string application, string channel, string record)
     {
-        _records.Delete(application, channel, record);
+        var deletedRecord = _records.Delete(application, channel, record);
 
-        // TODO (notificações): avisar as subscriptions de eliminação (evt = 2) do canal
+        await _notifications.NotifyAsync(
+            application,
+            channel,
+            2,
+            deletedRecord);
 
         return NoContent();
     }

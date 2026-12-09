@@ -14,11 +14,13 @@ public class ChannelItemsController : ControllerBase
 {
     private readonly SubscriptionService _subscriptions;
     private readonly DataRecordService _records;
+    private readonly NotificationService _notifications;
 
-    public ChannelItemsController(SubscriptionService subscriptions, DataRecordService records)
+    public ChannelItemsController(SubscriptionService subscriptions, DataRecordService records, NotificationService notifications)
     {
         _subscriptions = subscriptions;
         _records = records;
+        _notifications = notifications;
     }
 
     /// <summary>
@@ -46,7 +48,7 @@ public class ChannelItemsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public IActionResult Create(string app, string channel, [FromBody] ResourceRequest body)
+    public async Task<IActionResult> Create(string app, string channel, [FromBody] ResourceRequest body)
     {
         switch (body.ResType)
         {
@@ -63,6 +65,13 @@ public class ChannelItemsController : ControllerBase
 
             case "data-record":
                 var record = _records.Create(app, channel, body);
+
+                await _notifications.NotifyAsync(
+                    app,
+                    channel,
+                    1,
+                    record.Resource);
+
                 return Created(record.Path, record.Resource);
 
             default:
