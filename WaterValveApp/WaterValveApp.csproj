@@ -21,5 +21,19 @@
       <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
     </PackageReference>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="MQTTnet" Version="5.2.0.1603" />
+  </ItemGroup>
+
+  <ItemGroup>
+      <Compile Include="..\Other\NotificationXmlStore.cs"
+              Link="Other\NotificationXmlStore.cs" />
+
+      <Content Include="..\Other\notifications.xsd"
+              Link="notifications.xsd"
+              CopyToOutputDirectory="PreserveNewest" />
+
+      <Content Include="..\Other\notifications.xml"
+              Link="notifications.xml"
+              CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

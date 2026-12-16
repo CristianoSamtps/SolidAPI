@@ -73,12 +73,12 @@
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource SecondaryText}"/>
 
-                            <TextBlock Text="-- %"
+                            <TextBlock Text="{Binding HumidityDisplay}"
                                        FontSize="40"
                                        FontWeight="Bold"
                                        Foreground="#2476C7"/>
 
-                            <TextBlock Text="À espera de medições..."
+                            <TextBlock Text="{Binding HumidityDescription}"
                                        FontSize="13"
                                        Foreground="{DynamicResource SecondaryText}"/>
 
@@ -100,12 +100,12 @@
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource SecondaryText}"/>
 
-                            <TextBlock Text="OFF"
+                            <TextBlock Text="{Binding ValveStatus}"
                                        FontSize="40"
                                        FontWeight="Bold"
-                                       Foreground="#DC5555"/>
+                                       Foreground="{Binding ValveStatusColor}"/>
 
-                            <TextBlock Text="Válvula desligada"
+                            <TextBlock Text="{Binding ValveDescription}"
                                        FontSize="13"
                                        Foreground="{DynamicResource SecondaryText}"/>
 
@@ -185,7 +185,7 @@
                                        Foreground="{DynamicResource PrimaryText}"
                                        TextWrapping="Wrap"/>
 
-                            <TextBlock Text="Histórico de eventos recebidos"
+                            <TextBlock Text="{Binding NotificationsDescription}"
                                        FontSize="13"
                                        Foreground="{DynamicResource SecondaryText}"
                                        TextWrapping="Wrap"/>
@@ -196,10 +196,22 @@
                                     CornerRadius="8"
                                     Padding="12">
 
-                                <TextBlock Text="Ainda não foram recebidas notificações."
-                                           FontSize="13"
-                                           Foreground="{DynamicResource SecondaryText}"
-                                           TextWrapping="Wrap"/>
+                                <ScrollViewer MaxHeight="180"
+                                              VerticalScrollBarVisibility="Auto">
+
+                                    <ItemsControl ItemsSource="{Binding RecentNotifications}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding}"
+                                                           FontSize="12"
+                                                           Foreground="{DynamicResource PrimaryText}"
+                                                           TextWrapping="Wrap"
+                                                           Margin="0,4"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                </ScrollViewer>
                             </Border>
 
                         </StackPanel>
