@@ -29,7 +29,7 @@ public class ExpirationService : BackgroundService
         {
             try
             {
-                RemoveExpired();
+                await RemoveExpiredAsync();
             }
             catch (Exception ex)
             {
@@ -48,14 +48,15 @@ public class ExpirationService : BackgroundService
         }
     }
 
-    private void RemoveExpired()
+    private async Task RemoveExpiredAsync()
     {
-        // Este serviço vive enquanto a API estiver ligada (singleton), mas os
-        // serviços e repositórios são Scoped: por isso cria-se um scope em cada volta
+        // Data-records: um a um, pelo DataRecordService, e com um aviso de
+        // eliminação (evt = 2) para cada um, tal como num DELETE normal
         using var scope = _scopeFactory.CreateScope();
         var recordRepository = scope.ServiceProvider.GetRequiredService<DataRecordRepository>();
         var recordService = scope.ServiceProvider.GetRequiredService<DataRecordService>();
         var subscriptionRepository = scope.ServiceProvider.GetRequiredService<SubscriptionRepository>();
+        var notificationService = scope.ServiceProvider.GetRequiredService<NotificationService>();
 
         string now = Clock.NowIso();
 
@@ -65,9 +66,12 @@ public class ExpirationService : BackgroundService
         {
             try
             {
-                recordService.Delete(app, channel, record);
-                _logger.LogInformation("Data-record expirado removido: /api/solid/{App}/{Channel}/{Record}",
-                    app, channel, record);
+                var deleted = recordService.Delete(app, channel, record);
+                _logger.LogInformation("Data-record expirado removido: /api/solid/{App}/{Channel}/{Record}", app, channel, record);
+                
+                // Avisar as subscriptions de eliminação (evt = 2), tal como num DELETE do cliente
+                await notificationService.NotifyAsync(app, channel, 2, deleted);
+
             }
             catch (KeyNotFoundException)
             {

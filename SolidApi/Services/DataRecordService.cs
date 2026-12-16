@@ -79,7 +79,6 @@ public class DataRecordService
         if (!_records.Create(app, channel, record))
             throw new KeyNotFoundException("Canal não encontrado.");
 
-        // TODO (notificações): avisar as subscriptions de criação (evt = 1) do canal
 
         // Devolver o que ficou gravado na BD
         return ($"/api/solid/{app}/{channel}/{name}", Get(app, channel, name));
@@ -98,9 +97,6 @@ public class DataRecordService
 
         if (!_records.Delete(app, channel, record))
             throw new KeyNotFoundException("Data-record não encontrado.");
-
-        // TODO (notificações): avisar as subscriptions de eliminação (evt = 2) do canal.
-        // Fica aqui (e não no controller) para servir também a expiração automática.
 
         return existing;
     }
