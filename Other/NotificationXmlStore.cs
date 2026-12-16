@@ -12,6 +12,9 @@ using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Schema;
+using System.Collections.Generic;
+using System;
+using System.IO;
 
 namespace Solid.Notifications;
 

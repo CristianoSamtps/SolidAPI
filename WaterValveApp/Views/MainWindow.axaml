@@ -1,0 +1,225 @@
+
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:WaterValveApp.ViewModels"
+        x:Class="WaterValveApp.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Water Valve"
+        Width="950"
+        Height="650"
+        MinWidth="750"
+        MinHeight="550"
+        Background="{DynamicResource AppBackground}">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- HEADER -->
+        <Border Grid.Row="0"
+                Background="#172B4D"
+                Padding="30,20">
+
+            <Grid ColumnDefinitions="*,Auto">
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Water Valve"
+                               FontSize="28"
+                               FontWeight="Bold"
+                               Foreground="#FFFFFF"/>
+
+                    <TextBlock Text="Smart Irrigation · Water Management"
+                               FontSize="13"
+                               Foreground="#CBD5E1"/>
+                </StackPanel>
+
+                <Border Grid.Column="1"
+                        Background="#254D42"
+                        CornerRadius="15"
+                        Padding="12,7"
+                        VerticalAlignment="Center">
+
+                    <TextBlock Text="● Sistema ativo"
+                               Foreground="#86EFAC"
+                               FontSize="12"/>
+                </Border>
+
+            </Grid>
+        </Border>
+
+        <!-- MAIN CONTENT -->
+        <ScrollViewer Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto">
+
+            <Grid Margin="25"
+                  RowDefinitions="Auto,Auto"
+                  RowSpacing="20">
+
+                <!-- MONITORING CARDS -->
+                <Grid Grid.Row="0"
+                      ColumnDefinitions="*,*"
+                      ColumnSpacing="20">
+
+                    <!-- HUMIDITY -->
+                    <Border Grid.Column="0"
+                            Background="{DynamicResource CardBackground}"
+                            BorderBrush="{DynamicResource BorderColor}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="22">
+
+                        <StackPanel Spacing="10">
+
+                            <TextBlock Text="HUMIDADE ATUAL"
+                                       FontSize="12"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource SecondaryText}"/>
+
+                            <TextBlock Text="{Binding HumidityDisplay}"
+                                       FontSize="40"
+                                       FontWeight="Bold"
+                                       Foreground="#2476C7"/>
+
+                            <TextBlock Text="{Binding HumidityDescription}"
+                                       FontSize="13"
+                                       Foreground="{DynamicResource SecondaryText}"/>
+
+                        </StackPanel>
+                    </Border>
+
+                    <!-- VALVE -->
+                    <Border Grid.Column="1"
+                            Background="{DynamicResource CardBackground}"
+                            BorderBrush="{DynamicResource BorderColor}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="22">
+
+                        <StackPanel Spacing="10">
+
+                            <TextBlock Text="ESTADO DA VÁLVULA"
+                                       FontSize="12"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource SecondaryText}"/>
+
+                            <TextBlock Text="{Binding ValveStatus}"
+                                       FontSize="40"
+                                       FontWeight="Bold"
+                                       Foreground="{Binding ValveStatusColor}"/>
+
+                            <TextBlock Text="{Binding ValveDescription}"
+                                       FontSize="13"
+                                       Foreground="{DynamicResource SecondaryText}"/>
+
+                        </StackPanel>
+                    </Border>
+
+                </Grid>
+
+                <!-- CONFIGURATION + NOTIFICATIONS -->
+                <Grid Grid.Row="1"
+                      ColumnDefinitions="*,*"
+                      ColumnSpacing="20">
+
+                    <!-- CONFIGURATION -->
+                    <Border Grid.Column="0"
+                            Background="{DynamicResource CardBackground}"
+                            BorderBrush="{DynamicResource BorderColor}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="22">
+
+                        <StackPanel Spacing="16">
+
+                            <TextBlock Text="Configuração"
+                                       FontSize="20"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource PrimaryText}"/>
+
+                            <TextBlock Text="Define o limite mínimo de humidade."
+                                       FontSize="13"
+                                       Foreground="{DynamicResource SecondaryText}"
+                                       TextWrapping="Wrap"/>
+
+                            <TextBlock Text="Limite de humidade (%)"
+                                       FontSize="13"
+                                       FontWeight="Medium"
+                                       Foreground="{DynamicResource PrimaryText}"/>
+
+                            <TextBox Text="{Binding HumidityThreshold}"
+                                     Height="40"
+                                     Padding="10,7"
+                                     Background="{DynamicResource InputBackground}"
+                                     Foreground="{DynamicResource PrimaryText}"
+                                     BorderBrush="{DynamicResource BorderColor}"
+                                     BorderThickness="1"
+                                     PlaceholderText="Ex.: 40"/>
+
+                            <Button Content="Guardar limite"
+                                    Command="{Binding SaveThresholdCommand}"
+                                    Height="42"
+                                    Background="#2476C7"
+                                    Foreground="#FFFFFF"
+                                    HorizontalAlignment="Stretch"
+                                    FontWeight="SemiBold"/>
+
+                            <TextBlock Text="{Binding StatusMessage}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource SecondaryText}"
+                                       TextWrapping="Wrap"/>
+
+                        </StackPanel>
+                    </Border>
+
+                    <!-- NOTIFICATIONS -->
+                    <Border Grid.Column="1"
+                            Background="{DynamicResource CardBackground}"
+                            BorderBrush="{DynamicResource BorderColor}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="22">
+
+                        <StackPanel Spacing="15">
+
+                            <TextBlock Text="Notificações recentes"
+                                       FontSize="20"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource PrimaryText}"
+                                       TextWrapping="Wrap"/>
+
+                            <TextBlock Text="{Binding NotificationsDescription}"
+                                       FontSize="13"
+                                       Foreground="{DynamicResource SecondaryText}"
+                                       TextWrapping="Wrap"/>
+
+                            <Border Background="{DynamicResource InputBackground}"
+                                    BorderBrush="{DynamicResource BorderColor}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="12">
+
+                                <ScrollViewer MaxHeight="180"
+                                              VerticalScrollBarVisibility="Auto">
+
+                                    <ItemsControl ItemsSource="{Binding RecentNotifications}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding}"
+                                                           FontSize="12"
+                                                           Foreground="{DynamicResource PrimaryText}"
+                                                           TextWrapping="Wrap"
+                                                           Margin="0,4"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                </ScrollViewer>
+                            </Border>
+
+                        </StackPanel>
+                    </Border>
+
+                </Grid>
+
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</Window>
