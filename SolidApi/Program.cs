@@ -32,6 +32,7 @@ builder.Services.AddScoped<SubscriptionService>();
 builder.Services.AddScoped<DataRecordRepository>();
 builder.Services.AddScoped<DataRecordService>();
 builder.Services.AddScoped<DiscoveryService>();
+builder.Services.AddScoped<ApplicationService>();
 
 builder.Services.AddHttpClient<HttpNotificationService>(client =>
 {

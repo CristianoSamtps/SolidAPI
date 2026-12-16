@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Microsoft.AspNetCore.Mvc;
 using SolidApi.Models;
 using SolidApi.Repositories;
@@ -18,10 +19,13 @@ public class ApplicationController : ControllerBase
     private readonly ApplicationRepository _applications;
     private readonly DiscoveryService _discovery;
 
-    public ApplicationController(ApplicationRepository applications, DiscoveryService discovery)
+    private readonly ApplicationService _applicationService;
+
+    public ApplicationController(ApplicationRepository applications, DiscoveryService discovery, ApplicationService AppService)
     {
         _applications = applications;
         _discovery = discovery;
+        _applicationService = AppService;
     }
 
     /// <summary>
@@ -57,5 +61,35 @@ public class ApplicationController : ControllerBase
             return NotFound(new { error = "Aplicação não encontrada." });
 
         return Ok(application);
+    }
+
+    //swagger headers em falta
+    [HttpPost]
+    [Consumes("application/json")]
+    [ProducesResponseType(typeof(ApplicationResource), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public IActionResult CreateApplication([FromBody] ResourceRequest request)
+    {
+        var created = _applicationService.Create(request);
+        return Created(created.Path, created.Resource);
+    }
+
+    [HttpPut("{app}")]
+    [Consumes("application/json")]
+    [ProducesResponseType(typeof(ApplicationResource), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public IActionResult UpdateApplication(string app, [FromBody] ResourceRequest request)
+    {
+        return Ok(_applicationService.Update(app, request));
+    }
+
+    [HttpDelete("{app}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public IActionResult DeleteApplication(string app)
+    {
+        _applicationService.Delete(app);
+        return NoContent();
     }
 }
