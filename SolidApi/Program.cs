@@ -30,6 +30,7 @@ builder.Services.AddScoped<ChannelService>();
 builder.Services.AddScoped<SubscriptionRepository>();
 builder.Services.AddScoped<SubscriptionService>();
 builder.Services.AddScoped<DataRecordRepository>();
+builder.Services.AddScoped<DiscoveryRepository>();
 builder.Services.AddScoped<DataRecordService>();
 builder.Services.AddScoped<DiscoveryService>();
 builder.Services.AddScoped<ApplicationService>();
