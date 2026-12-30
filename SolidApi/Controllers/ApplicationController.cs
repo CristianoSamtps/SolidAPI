@@ -71,7 +71,7 @@ public class ApplicationController : ControllerBase
     public IActionResult CreateApplication([FromBody] ResourceRequest request)
     {
         var created = _applicationService.Create(request);
-        return Created(created.Path, created.Resource);
+        return Created(new Uri(created.Path, UriKind.Relative), created.Resource);
     }
 
     [HttpPut("{app}")]
