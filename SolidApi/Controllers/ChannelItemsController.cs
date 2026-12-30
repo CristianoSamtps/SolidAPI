@@ -72,7 +72,7 @@ public class ChannelItemsController : ControllerBase
                     1,
                     record.Resource);
 
-                return Created(record.Path, record.Resource);
+                return Created(new Uri(record.Path, UriKind.Relative), record.Resource);
 
             default:
                 return BadRequest(new { error = "res-type deve ser data-record ou subscription neste nível." });
