@@ -61,7 +61,7 @@ public class ChannelItemsController : ControllerBase
                     DtExpiration = body.DtExpiration ?? ""
                 };
                 var created = _subscriptions.Create(app, channel, subscription);
-                return Created(created.Path, created.Resource);
+                return Created(new Uri(created.Path, UriKind.Relative), created.Resource);
 
             case "data-record":
                 var record = _records.Create(app, channel, body);
